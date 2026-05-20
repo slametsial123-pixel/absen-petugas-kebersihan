@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1565C0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Absensi SMA1">
+<title>Absensi Tenaga Kebersihan SMAN 1 Popayato</title>
+<style>
+/* ═══════ RESET & BASE ═══════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#f0f4f8;color:#1a2332}
+body{overflow-x:hidden}
+button{cursor:pointer;border:none;outline:none;font-family:inherit}
+input{font-family:inherit;outline:none}
+
+/* ═══════ VARIABEL WARNA ═══════ */
+:root{
+  --blue-dark:#0d47a1;
+  --blue:#1565C0;
+  --blue-light:#1976D2;
+  --blue-pale:#e3f2fd;
+  --green:#2e7d32;
+  --green-light:#e8f5e9;
+  --red:#c62828;
+  --red-light:#ffebee;
+  --orange:#e65100;
+  --orange-light:#fff3e0;
+  --gray:#546e7a;
+  --gray-light:#eceff1;
+  --white:#ffffff;
+  --shadow:0 2px 12px rgba(0,0,0,.12);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.18);
+  --radius:14px;
+  --radius-sm:8px;
+}
+
+/* ═══════ LAYOUT ═══════ */
+.page{display:none;min-height:100vh;flex-direction:column}
+.page.active{display:flex}
+
+/* ═══════ HEADER ═══════ */
+.header{
+  background:linear-gradient(135deg,var(--blue-dark),var(--blue-light));
+  color:var(--white);padding:0;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 8px rgba(0,0,0,.2);
+}
+.header-inner{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.header-back{
+  background:rgba(255,255,255,.15);border-radius:50%;
+  width:36px;height:36px;display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;cursor:pointer;transition:background .2s;
+}
+.header-back:active{background:rgba(255,255,255,.3)}
+.header-title{font-size:16px;font-weight:700;flex:1}
+.header-subtitle{font-size:11px;opacity:.8;margin-top:2px}
+
+/* ═══════ LOGIN PAGE ═══════ */
+.login-page{
+  background:linear-gradient(160deg,var(--blue-dark) 0%,var(--blue) 40%,var(--blue-light) 100%);
+  justify-content:center;align-items:center;padding:24px;
+}
+.login-card{
+  background:var(--white);border-radius:24px;
+  padding:32px 24px;width:100%;max-width:400px;
+  box-shadow:var(--shadow-lg);
+}
+.login-logo{text-align:center;margin-bottom:8px}
+.logo-placeholder{
+  width:80px;height:80px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--blue-light));
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;color:var(--white);margin:0 auto;
+  border:3px solid var(--blue-pale);
+}
+.login-school{font-size:13px;color:var(--gray);text-align:center;margin-bottom:24px;line-height:1.5}
+.login-title{font-size:20px;font-weight:700;color:var(--blue-dark);text-align:center;margin-bottom:6px}
+
+/* ═══════ FORM ═══════ */
+.form-group{margin-bottom:16px}
+.form-label{font-size:13px;font-weight:600;color:var(--gray);margin-bottom:6px;display:block}
+.form-input{
+  width:100%;padding:13px 14px;
+  border:2px solid #e0e0e0;border-radius:var(--radius-sm);
+  font-size:15px;color:#1a2332;
+  transition:border-color .2s,box-shadow .2s;background:var(--white);
+}
+.form-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(21,101,192,.12)}
+.form-input::placeholder{color:#bdbdbd}
+
+/* ═══════ TOMBOL ═══════ */
+.btn{
+  width:100%;padding:14px;
+  border-radius:var(--radius-sm);font-size:15px;font-weight:600;
+  transition:all .2s;letter-spacing:.3px;
+}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue-light));color:var(--white);box-shadow:0 4px 14px rgba(21,101,192,.3)}
+.btn-primary:active{transform:scale(.98);box-shadow:0 2px 8px rgba(21,101,192,.2)}
+.btn-primary:disabled{background:#b0bec5;box-shadow:none;cursor:not-allowed}
+.btn-outline{background:transparent;color:var(--blue);border:2px solid var(--blue)}
+.btn-outline:active{background:var(--blue-pale)}
+.btn-success{background:linear-gradient(135deg,#2e7d32,#43a047);color:var(--white);box-shadow:0 4px 14px rgba(46,125,50,.3)}
+.btn-success:active{transform:scale(.98)}
+.btn-success:disabled{background:#b0bec5;box-shadow:none;cursor:not-allowed}
+.btn-danger{background:linear-gradient(135deg,var(--red),#ef5350);color:var(--white);box-shadow:0 4px 14px rgba(198,40,40,.3)}
+.btn-sm{padding:10px 16px;font-size:14px;width:auto;border-radius:var(--radius-sm)}
+.btn-gap{margin-top:12px}
+
+/* ═══════ TOAST ═══════ */
+.toast{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#323232;color:var(--white);
+  padding:12px 24px;border-radius:24px;font-size:14px;
+  z-index:9999;opacity:0;pointer-events:none;
+  transition:all .3s;max-width:90vw;text-align:center;
+  box-shadow:0 4px 20px rgba(0,0,0,.25);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+.toast.warning{background:var(--orange)}
+
+/* ═══════ LOADING ═══════ */
+.loading-overlay{
+  position:fixed;inset:0;background:rgba(255,255,255,.85);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:9998;gap:16px;
+}
+.loading-overlay.hidden{display:none}
+.spinner{
+  width:48px;height:48px;
+  border:4px solid var(--blue-pale);border-top-color:var(--blue);
+  border-radius:50%;animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:14px;color:var(--gray);font-weight:500}
+
+/* ═══════ DASHBOARD ═══════ */
+.dashboard-body{flex:1;padding:16px;overflow-y:auto}
+.user-card{
+  background:linear-gradient(135deg,var(--blue-dark),var(--blue-light));
+  color:var(--white);border-radius:var(--radius);
+  padding:20px;margin-bottom:16px;
+  display:flex;align-items:center;gap:14px;
+}
+.user-avatar{
+  width:52px;height:52px;border-radius:50%;
+  background:rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;border:2px solid rgba(255,255,255,.3);
+}
+.user-name{font-size:17px;font-weight:700}
+.user-nik{font-size:12px;opacity:.8;margin-top:2px}
+.user-date{font-size:11px;opacity:.7;margin-top:4px}
+.status-card{
+  background:var(--white);border-radius:var(--radius);
+  padding:16px;margin-bottom:16px;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:12px;
+}
+.status-icon{font-size:28px;flex-shrink:0}
+.status-label{font-size:12px;color:var(--gray);margin-bottom:4px}
+.status-value{font-size:15px;font-weight:600}
+.status-ok{color:var(--green)}
+.status-late{color:var(--orange)}
+.status-absent{color:var(--red)}
+.absen-section{margin-bottom:16px}
+.section-title{font-size:14px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;padding-left:4px}
+
+.absen-btn-card{
+  background:var(--white);border-radius:var(--radius);
+  padding:20px;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:16px;margin-bottom:12px;
+  cursor:pointer;transition:transform .15s,box-shadow .15s;
+  border:2px solid transparent;
+}
+.absen-btn-card:active{transform:scale(.98);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.absen-btn-card.disabled{opacity:.5;cursor:not-allowed}
+.absen-btn-card.done{border-color:var(--green);background:var(--green-light)}
+.absen-btn-card.locked{border-color:#e0e0e0;background:var(--gray-light)}
+.absen-card-icon{
+  width:52px;height:52px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;flex-shrink:0;
+}
+.absen-card-icon.datang{background:linear-gradient(135deg,#e3f2fd,var(--blue-pale));color:var(--blue)}
+.absen-card-icon.pulang{background:linear-gradient(135deg,#e8f5e9,#c8e6c9);color:var(--green)}
+.absen-card-icon.done-icon{background:var(--green-light);color:var(--green)}
+.absen-card-icon.locked-icon{background:var(--gray-light);color:var(--gray)}
+.absen-card-title{font-size:16px;font-weight:700;margin-bottom:3px}
+.absen-card-sub{font-size:12px;color:var(--gray)}
+.absen-card-arrow{margin-left:auto;color:var(--gray);font-size:18px}
+
+/* ═══════ MODAL KAMERA ═══════ */
+.modal{
+  position:fixed;inset:0;background:rgba(0,0,0,.92);
+  z-index:1000;display:none;flex-direction:column;
+}
+.modal.active{display:flex}
+.modal-header{
+  padding:14px 16px;display:flex;align-items:center;gap:12px;
+  background:rgba(0,0,0,.6);flex-shrink:0;
+}
+.modal-title{color:var(--white);font-size:16px;font-weight:700;flex:1}
+.modal-close{
+  color:var(--white);font-size:26px;cursor:pointer;
+  line-height:1;padding:4px 8px;
+  background:rgba(255,255,255,.1);border-radius:50%;
+}
+.modal-close:active{background:rgba(255,255,255,.25)}
+.camera-container{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;position:relative;padding:16px;
+  overflow:hidden;gap:14px;
+}
+
+/* ═══ INPUT FILE KAMERA (METODE UTAMA) ═══ */
+#input-foto{display:none}
+
+/* Area placeholder sebelum foto diambil */
+.foto-placeholder{
+  width:100%;max-width:400px;
+  aspect-ratio:4/3;
+  border-radius:var(--radius);
+  background:rgba(255,255,255,.08);
+  border:2px dashed rgba(255,255,255,.3);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;color:rgba(255,255,255,.6);font-size:14px;text-align:center;
+}
+.foto-placeholder-icon{font-size:52px}
+
+/* Preview foto yang sudah diambil */
+#foto-preview{
+  width:100%;max-width:400px;
+  max-height:52vh;
+  object-fit:contain;
+  border-radius:var(--radius);
+  border:2px solid rgba(255,255,255,.2);
+  display:none;
+  background:#111;
+}
+
+/* Canvas tersembunyi (tidak dipakai tapi dipertahankan agar tidak error) */
+#canvas-preview{display:none;position:absolute;top:-9999px;left:-9999px}
+
+.gps-status{
+  display:flex;align-items:center;gap:8px;padding:10px 14px;
+  background:rgba(255,255,255,.12);border-radius:var(--radius-sm);
+  color:var(--white);font-size:13px;
+  width:100%;max-width:400px;
+}
+.gps-dot{
+  width:10px;height:10px;border-radius:50%;flex-shrink:0;
+  background:#ffeb3b;animation:pulse 1.5s infinite;
+}
+.gps-dot.ok{background:#69f0ae;animation:none}
+.gps-dot.error{background:#ff5252;animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+.camera-info{
+  color:rgba(255,255,255,.7);font-size:13px;text-align:center;
+  padding:0 8px;
+}
+
+.camera-controls{
+  padding:16px;display:flex;gap:12px;
+  background:rgba(0,0,0,.6);flex-shrink:0;
+}
+.cam-btn{
+  flex:1;padding:14px;border-radius:var(--radius-sm);
+  font-size:15px;font-weight:600;transition:all .15s;
+}
+.cam-btn:active{transform:scale(.97)}
+.cam-btn-capture{background:var(--white);color:var(--blue)}
+.cam-btn-retake{background:rgba(255,255,255,.15);color:var(--white);border:2px solid rgba(255,255,255,.3)}
+.cam-btn-submit{background:linear-gradient(135deg,var(--green),#43a047);color:var(--white)}
+.cam-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ═══════ PESAN IZIN KAMERA (tidak dipakai di metode baru, dipertahankan) ═══════ */
+.cam-permission-msg{
+  color:var(--white);text-align:center;padding:24px;
+  display:none;flex-direction:column;align-items:center;gap:12px;
+}
+.cam-permission-msg.show{display:flex}
+.cam-permission-icon{font-size:48px}
+.cam-permission-text{font-size:14px;line-height:1.6;opacity:.85}
+
+/* ═══════ RIWAYAT ═══════ */
+.history-body{flex:1;padding:16px;overflow-y:auto}
+.history-card{
+  background:var(--white);border-radius:var(--radius);
+  padding:16px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.history-date{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:10px}
+.history-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;gap:8px}
+.history-label{font-size:12px;color:var(--gray);flex-shrink:0}
+.history-val{font-size:13px;font-weight:500;text-align:right;word-break:break-all}
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-green{background:var(--green-light);color:var(--green)}
+.badge-orange{background:var(--orange-light);color:var(--orange)}
+.badge-red{background:var(--red-light);color:var(--red)}
+.badge-gray{background:var(--gray-light);color:var(--gray)}
+.photo-link{font-size:12px;color:var(--blue);text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.photo-link:active{opacity:.7}
+.empty-state{text-align:center;padding:48px 24px;color:var(--gray)}
+.empty-icon{font-size:48px;margin-bottom:12px}
+.empty-text{font-size:15px;font-weight:500}
+.empty-sub{font-size:13px;margin-top:6px;opacity:.7}
+
+/* ═══════ BOTTOM NAV ═══════ */
+.bottom-nav{
+  background:var(--white);display:flex;
+  border-top:1px solid #e0e0e0;position:sticky;bottom:0;z-index:90;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  padding:10px 0 12px;cursor:pointer;
+  font-size:11px;color:var(--gray);transition:color .2s;
+  border:none;background:transparent;
+}
+.nav-item.active{color:var(--blue)}
+.nav-icon{font-size:20px;margin-bottom:2px}
+
+/* ═══════ DIVIDER ═══════ */
+.divider{border:none;border-top:1px solid #e0e0e0;margin:16px 0}
+.or-divider{display:flex;align-items:center;gap:12px;color:var(--gray);font-size:13px;margin:16px 0}
+.or-divider::before,.or-divider::after{content:'';flex:1;border-top:1px solid #e0e0e0}
+
+/* ═══════ AUTOSAVE ═══════ */
+.autosave-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11px;color:var(--green);font-weight:600;
+  background:var(--green-light);border-radius:20px;
+  padding:2px 8px;margin-left:6px;vertical-align:middle;
+}
+.saved-accounts{
+  margin-bottom:16px;
+}
+.saved-accounts-label{
+  font-size:12px;color:var(--gray);margin-bottom:8px;font-weight:600;
+}
+.saved-account-item{
+  display:flex;align-items:center;gap:10px;
+  background:var(--blue-pale);border:1.5px solid #bbdefb;
+  border-radius:var(--radius-sm);padding:10px 12px;
+  margin-bottom:6px;cursor:pointer;transition:background .15s;
+}
+.saved-account-item:active{background:#bbdefb}
+.saved-account-avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--blue);color:var(--white);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:700;flex-shrink:0;
+}
+.saved-account-info{flex:1;min-width:0}
+.saved-account-name{font-size:13px;font-weight:600;color:var(--blue-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saved-account-nik{font-size:11px;color:var(--gray);margin-top:1px}
+.saved-account-del{
+  font-size:18px;color:#b0bec5;padding:4px 6px;border-radius:50%;
+  transition:color .15s,background .15s;flex-shrink:0;
+}
+.saved-account-del:active{color:var(--red);background:var(--red-light)}
+
+/* ═══════ INFO BOX ═══════ */
+.info-box{
+  background:var(--blue-pale);border-radius:var(--radius-sm);
+  padding:12px;margin-bottom:16px;font-size:13px;color:var(--blue-dark);
+  display:flex;gap:8px;align-items:flex-start;
+}
+.info-icon{flex-shrink:0;margin-top:1px}
+
+/* ═══════ RESPONSIVE ═══════ */
+@media(min-width:500px){
+  .login-card{margin:auto}
+  .dashboard-body,.history-body{max-width:480px;margin:0 auto;width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════ HALAMAN 1: LOGIN ══════ -->
+<div id="page-login" class="page login-page active">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-placeholder" style="background:white;border:3px solid var(--blue-pale);"><img src="data:image/jpeg;base64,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" alt="Logo SMAN 1 Popayato" style="width:80px;height:80px;object-fit:contain;border-radius:50%;"></div>
+    </div>
+    <div class="login-title">ABSENSI DIGITAL</div>
+    <div class="login-school">Tenaga Kebersihan<br><strong>SMAN 1 Popayato</strong></div>
+
+    <!-- Akun Tersimpan -->
+    <div id="saved-accounts-section" class="saved-accounts" style="display:none">
+      <div class="saved-accounts-label">⚡ Login Cepat</div>
+      <div id="saved-accounts-list"></div>
+      <div class="or-divider">atau isi manual</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Nama Lengkap <span id="autosave-nama-badge" class="autosave-badge" style="display:none">✓ Tersimpan</span></label>
+      <input type="text" id="login-nama" class="form-input" placeholder="Masukkan nama lengkap Anda" autocomplete="name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">NIK (16 Digit) <span id="autosave-nik-badge" class="autosave-badge" style="display:none">✓ Tersimpan</span></label>
+      <input type="tel" id="login-nik" class="form-input" placeholder="Masukkan NIK Anda" maxlength="16" autocomplete="off" inputmode="numeric">
+    </div>
+
+    <button class="btn btn-primary" id="btn-login" onclick="doLogin()">🔐 Masuk</button>
+    <div class="or-divider">atau</div>
+    <button class="btn btn-outline" onclick="showPage('page-register')">📝 Daftar Akun Baru</button>
+  </div>
+</div>
+
+<!-- ══════ HALAMAN 2: REGISTRASI ══════ -->
+<div id="page-register" class="page login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-placeholder">📝</div>
+    </div>
+    <div class="login-title">DAFTAR AKUN</div>
+    <div class="login-school">Tenaga Kebersihan<br><strong>SMAN 1 Popayato</strong></div>
+
+    <div class="info-box">
+      <span class="info-icon">ℹ️</span>
+      <span>Daftarkan diri Anda menggunakan nama lengkap sesuai KTP dan NIK yang valid (16 digit).</span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Nama Lengkap</label>
+      <input type="text" id="reg-nama" class="form-input" placeholder="Sesuai KTP" autocomplete="name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">NIK (16 Digit)</label>
+      <input type="tel" id="reg-nik" class="form-input" placeholder="Nomor Induk Kependudukan" maxlength="16" autocomplete="off" inputmode="numeric">
+    </div>
+
+    <button class="btn btn-primary" id="btn-register" onclick="doRegister()">✅ Daftar Sekarang</button>
+    <button class="btn btn-outline btn-gap" onclick="showPage('page-login')">← Kembali ke Login</button>
+  </div>
+</div>
+
+<!-- ══════ HALAMAN 3: DASHBOARD ══════ -->
+<div id="page-dashboard" class="page">
+  <div class="header">
+    <div class="header-inner">
+      <div>
+        <div class="header-title">Dashboard Absensi</div>
+        <div class="header-subtitle">SMAN 1 Popayato</div>
+      </div>
+      <button onclick="doLogout()" style="background:rgba(255,255,255,.15);color:#fff;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;border:none;cursor:pointer;flex-shrink:0">Keluar</button>
+    </div>
+  </div>
+
+  <div class="dashboard-body">
+    <div class="user-card">
+      <div class="user-avatar">👤</div>
+      <div>
+        <div class="user-name" id="dash-nama">-</div>
+        <div class="user-nik" id="dash-nik">NIK: -</div>
+        <div class="user-date" id="dash-date">-</div>
+      </div>
+    </div>
+
+    <div class="status-card">
+      <div class="status-icon">📊</div>
+      <div>
+        <div class="status-label">Status Hari Ini</div>
+        <div class="status-value" id="status-hari-ini">Memuat...</div>
+      </div>
+    </div>
+
+    <div class="absen-section">
+      <div class="section-title">Aksi Absen</div>
+
+      <div class="absen-btn-card" id="card-datang" onclick="bukaAbsen('datang')">
+        <div class="absen-card-icon datang" id="icon-datang">🌅</div>
+        <div style="flex:1">
+          <div class="absen-card-title">Absen Datang</div>
+          <div class="absen-card-sub" id="sub-datang">Waktu: 06.00 – setelahnya</div>
+        </div>
+        <div class="absen-card-arrow">›</div>
+      </div>
+
+      <div class="absen-btn-card locked" id="card-pulang" onclick="bukaAbsen('pulang')">
+        <div class="absen-card-icon locked-icon" id="icon-pulang">🌆</div>
+        <div style="flex:1">
+          <div class="absen-card-title">Absen Pulang</div>
+          <div class="absen-card-sub" id="sub-pulang">Terbuka mulai 15.45 WITA</div>
+        </div>
+        <div class="absen-card-arrow">›</div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <span class="info-icon">📍</span>
+      <span>Absen hanya dapat dilakukan dalam radius <strong>100 meter</strong> dari lokasi sekolah dan wajib foto selfie.</span>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-item active" id="nav-dashboard" onclick="switchTab('dashboard')">
+      <div class="nav-icon">🏠</div>Dashboard
+    </button>
+    <button class="nav-item" id="nav-riwayat" onclick="switchTab('riwayat')">
+      <div class="nav-icon">📋</div>Riwayat
+    </button>
+  </div>
+</div>
+
+<!-- ══════ HALAMAN 4: RIWAYAT ══════ -->
+<div id="page-riwayat" class="page">
+  <div class="header">
+    <div class="header-inner">
+      <button class="header-back" onclick="switchTab('dashboard')">←</button>
+      <div>
+        <div class="header-title">Riwayat Absensi</div>
+        <div class="header-subtitle" id="riwayat-subtitle">-</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="history-body" id="history-container">
+    <div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <div class="empty-text">Memuat riwayat...</div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-item" id="nav-dashboard2" onclick="switchTab('dashboard')">
+      <div class="nav-icon">🏠</div>Dashboard
+    </button>
+    <button class="nav-item active" id="nav-riwayat2" onclick="switchTab('riwayat')">
+      <div class="nav-icon">📋</div>Riwayat
+    </button>
+  </div>
+</div>
+
+<!-- ══════ MODAL KAMERA + GPS ══════ -->
+<div id="modal-absen" class="modal">
+  <div class="modal-header">
+    <div class="modal-title" id="modal-title">📸 Absen Datang</div>
+    <div class="modal-close" onclick="tutupModal()">✕</div>
+  </div>
+
+  <div class="camera-container">
+    <!-- GPS Status -->
+    <div class="gps-status" id="gps-status-bar">
+      <div class="gps-dot" id="gps-dot"></div>
+      <span id="gps-text">Mendapatkan lokasi GPS...</span>
+    </div>
+
+    <!-- Input file kamera (METODE UTAMA — kamera selfie native) -->
+    <input type="file" id="input-foto" accept="image/*" capture="user">
+
+    <!-- Placeholder sebelum foto diambil -->
+    <div class="foto-placeholder" id="foto-placeholder">
+      <div class="foto-placeholder-icon">📷</div>
+      <div>Ketuk <strong>"Ambil Foto"</strong> di bawah<br>untuk membuka kamera selfie</div>
+    </div>
+
+    <!-- Preview foto yang sudah diambil -->
+    <img id="foto-preview" src="" alt="Foto Selfie">
+
+    <!-- Canvas tersembunyi (tidak aktif, dipertahankan) -->
+    <canvas id="canvas-preview"></canvas>
+
+    <!-- Elemen video dummy (tidak aktif, dipertahankan agar tidak error JS lama) -->
+    <video id="video-preview" style="display:none" autoplay playsinline muted></video>
+
+    <div class="camera-info" id="camera-info">Foto selfie wajib untuk absensi</div>
+  </div>
+
+  <div class="camera-controls">
+    <button class="cam-btn cam-btn-capture" id="btn-capture" onclick="ambilFoto()">📸 Ambil Foto</button>
+    <button class="cam-btn cam-btn-retake" id="btn-retake" onclick="ulangiKamera()" style="display:none">🔄 Ulangi</button>
+    <button class="cam-btn cam-btn-submit" id="btn-submit" onclick="kirimAbsen()" style="display:none">✅ Kirim Absen</button>
+  </div>
+</div>
+
+<!-- ══════ LOADING OVERLAY ══════ -->
+<div id="loading" class="loading-overlay hidden">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loading-text">Memproses...</div>
+</div>
+
+<!-- ══════ TOAST ══════ -->
+<div id="toast" class="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// KONSTANTA KONFIGURASI
+// ════════════════════════════════════════════════════════
+const SEKOLAH = { lat: 0.507711035280075, lng: 121.46566080452074};
+const RADIUS_METER = 100;           // Radius dalam meter
+const BATAS_PULANG_MENIT = 15 * 60 + 45; // 15:45 dalam menit
+
+// ════════════════════════════════════════════════════════
+// STATE GLOBAL
+// ════════════════════════════════════════════════════════
+let currentUser      = null;
+let currentStream    = null;
+let capturedPhoto    = null;
+let currentGPS       = null;
+let currentAbsenType = null; // 'datang' | 'pulang'
+let gpsOK            = false;
+let toastTimer       = null;
+let gpsWatchId       = null;
+
+// ════════════════════════════════════════════════════════
+// AUTOSAVE AKUN (localStorage)
+// ════════════════════════════════════════════════════════
+const AUTOSAVE_KEY = 'absensi_saved_accounts';
+
+function getSavedAccounts() {
+  try { return JSON.parse(localStorage.getItem(AUTOSAVE_KEY)) || []; } catch(e){ return []; }
+}
+
+function saveAccount(nama, nik) {
+  try {
+    let accounts = getSavedAccounts();
+    // Hindari duplikat berdasarkan NIK
+    accounts = accounts.filter(a => a.nik !== nik);
+    // Tambahkan di urutan pertama (paling baru)
+    accounts.unshift({ nama, nik, savedAt: Date.now() });
+    // Simpan maksimal 5 akun
+    if (accounts.length > 5) accounts = accounts.slice(0, 5);
+    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(accounts));
+  } catch(e){}
+}
+
+function deleteAccount(nik) {
+  try {
+    let accounts = getSavedAccounts().filter(a => a.nik !== nik);
+    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(accounts));
+  } catch(e){}
+}
+
+function renderSavedAccounts() {
+  const accounts = getSavedAccounts();
+  const section = document.getElementById('saved-accounts-section');
+  const list = document.getElementById('saved-accounts-list');
+  if (!section || !list) return;
+
+  if (accounts.length === 0) {
+    section.style.display = 'none';
+    return;
+  }
+
+  section.style.display = 'block';
+  list.innerHTML = accounts.map(acc => {
+    const inisial = acc.nama ? acc.nama.trim().charAt(0).toUpperCase() : '?';
+    const nikMasked = acc.nik ? '****' + acc.nik.slice(-4) : '-';
+    return `
+      <div class="saved-account-item" onclick="loginDenganAkun('${escapeAttr(acc.nama)}','${escapeAttr(acc.nik)}')">
+        <div class="saved-account-avatar">${inisial}</div>
+        <div class="saved-account-info">
+          <div class="saved-account-name">${escapeHtml(acc.nama)}</div>
+          <div class="saved-account-nik">NIK: ${nikMasked}</div>
+        </div>
+        <div class="saved-account-del" onclick="hapusAkun(event,'${escapeAttr(acc.nik)}')">✕</div>
+      </div>`;
+  }).join('');
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escapeAttr(str) {
+  return String(str).replace(/'/g,'&#39;').replace(/"/g,'&quot;');
+}
+
+function loginDenganAkun(nama, nik) {
+  document.getElementById('login-nama').value = nama;
+  document.getElementById('login-nik').value = nik;
+  updateAutosaveBadge(nama, nik);
+  // Langsung login
+  doLogin();
+}
+
+function hapusAkun(event, nik) {
+  event.stopPropagation();
+  deleteAccount(nik);
+  renderSavedAccounts();
+  showToast('Akun dihapus dari daftar tersimpan', 'warning');
+}
+
+function updateAutosaveBadge(nama, nik) {
+  const accounts = getSavedAccounts();
+  const found = accounts.find(a => a.nik === nik && a.nama === nama);
+  const namaBadge = document.getElementById('autosave-nama-badge');
+  const nikBadge = document.getElementById('autosave-nik-badge');
+  if (namaBadge) namaBadge.style.display = found ? 'inline-flex' : 'none';
+  if (nikBadge) nikBadge.style.display = found ? 'inline-flex' : 'none';
+}
+
+
+function saveSession(user) {
+  try { sessionStorage.setItem('absensi_user', JSON.stringify(user)); } catch(e){}
+}
+function loadSession() {
+  try { return JSON.parse(sessionStorage.getItem('absensi_user')); } catch(e){ return null; }
+}
+function clearSession() {
+  try { sessionStorage.removeItem('absensi_user'); } catch(e){}
+}
+
+// ════════════════════════════════════════════════════════
+// NAVIGASI
+// ════════════════════════════════════════════════════════
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+}
+
+function switchTab(tab) {
+  if (tab === 'dashboard') {
+    showPage('page-dashboard');
+    // Update bottom nav
+    document.getElementById('nav-dashboard').classList.add('active');
+    document.getElementById('nav-riwayat').classList.remove('active');
+    document.getElementById('nav-dashboard2').classList.add('active');
+    document.getElementById('nav-riwayat2').classList.remove('active');
+    refreshDashboard();
+  } else if (tab === 'riwayat') {
+    showPage('page-riwayat');
+    document.getElementById('nav-dashboard').classList.remove('active');
+    document.getElementById('nav-riwayat').classList.add('active');
+    document.getElementById('nav-dashboard2').classList.remove('active');
+    document.getElementById('nav-riwayat2').classList.add('active');
+    loadRiwayat();
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════════════════
+function showToast(msg, type = '', duration = 3500) {
+  const t = document.getElementById('toast');
+  if (toastTimer) clearTimeout(toastTimer);
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  toastTimer = setTimeout(() => t.classList.remove('show'), duration);
+}
+
+// ════════════════════════════════════════════════════════
+// LOADING
+// ════════════════════════════════════════════════════════
+function showLoading(text = 'Memproses...') {
+  document.getElementById('loading-text').textContent = text;
+  document.getElementById('loading').classList.remove('hidden');
+}
+function hideLoading() {
+  document.getElementById('loading').classList.add('hidden');
+}
+
+// ════════════════════════════════════════════════════════
+// WAKTU WITA
+// ════════════════════════════════════════════════════════
+function getWITA() {
+  const now = new Date();
+  const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+  return new Date(utc + 8 * 3600000); // WITA = UTC+8
+}
+
+// ════════════════════════════════════════════════════════
+// KONFIGURASI URL SCRIPT — WAJIB DIISI
+// ════════════════════════════════════════════════════════
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwiL4dWl3eUuCJmeBHulfkdQnLE721lHi-AtCS05gpSokYvnlvYoqw65nicop5HzAM7-A/exec';
+
+// ════════════════════════════════════════════════════════
+// API CALL — MENGGUNAKAN fetch() ke GAS doPost
+// Kompatibel dengan semua browser, HP, akun Google manapun
+// ════════════════════════════════════════════════════════
+async function apiCall(action, params) {
+  if (!GAS_URL || GAS_URL === 'GANTI_DENGAN_URL_DEPLOY_ANDA') {
+    throw new Error('URL GAS belum diisi. Hubungi admin.');
+  }
+  const response = await fetch(GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ action, params })
+  });
+  if (!response.ok) throw new Error('Server error: ' + response.status);
+  const result = await response.json();
+  return result;
+}
+
+// ════════════════════════════════════════════════════════
+// REGISTRASI
+// ════════════════════════════════════════════════════════
+async function doRegister() {
+  const nama = document.getElementById('reg-nama').value.trim();
+  const nik  = document.getElementById('reg-nik').value.trim();
+
+  if (!nama || !nik) { showToast('Nama dan NIK wajib diisi!', 'error'); return; }
+  if (!/^\d{16}$/.test(nik)) { showToast('NIK harus tepat 16 digit angka!', 'error'); return; }
+
+  const btn = document.getElementById('btn-register');
+  btn.disabled = true;
+  showLoading('Mendaftarkan akun...');
+  try {
+    const result = await apiCall('register', { nama, nik });
+    hideLoading();
+    btn.disabled = false;
+    if (result.success) {
+      showToast(result.message, 'success');
+      document.getElementById('reg-nama').value = '';
+      document.getElementById('reg-nik').value  = '';
+      setTimeout(() => showPage('page-login'), 1800);
+    } else {
+      showToast(result.message, 'error');
+    }
+  } catch (err) {
+    hideLoading();
+    btn.disabled = false;
+    showToast('Koneksi gagal: ' + (err.message || 'Periksa internet Anda.'), 'error');
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// LOGIN
+// ════════════════════════════════════════════════════════
+async function doLogin() {
+  const nama = document.getElementById('login-nama').value.trim();
+  const nik  = document.getElementById('login-nik').value.trim();
+
+  if (!nama || !nik) { showToast('Nama dan NIK wajib diisi!', 'error'); return; }
+
+  const btn = document.getElementById('btn-login');
+  btn.disabled = true;
+  showLoading('Memeriksa akun...');
+  try {
+    const result = await apiCall('login', { nama, nik });
+    hideLoading();
+    btn.disabled = false;
+    if (result.success) {
+      currentUser = result.user;
+      saveSession(currentUser);
+      // Simpan akun untuk login cepat berikutnya
+      saveAccount(currentUser.nama, currentUser.nik);
+      renderSavedAccounts();
+      initDashboard();
+    } else {
+      showToast(result.message, 'error');
+    }
+  } catch (err) {
+    hideLoading();
+    btn.disabled = false;
+    showToast('Koneksi gagal: ' + (err.message || 'Periksa internet Anda.'), 'error');
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// LOGOUT
+// ════════════════════════════════════════════════════════
+function doLogout() {
+  if (confirm('Yakin ingin keluar?')) {
+    stopKamera();
+    currentUser = null;
+    clearSession();
+    document.getElementById('login-nama').value = '';
+    document.getElementById('login-nik').value  = '';
+    // Sembunyikan badge tersimpan
+    const nb = document.getElementById('autosave-nama-badge');
+    const nib = document.getElementById('autosave-nik-badge');
+    if (nb) nb.style.display = 'none';
+    if (nib) nib.style.display = 'none';
+    renderSavedAccounts();
+    showPage('page-login');
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════════════
+function initDashboard() {
+  document.getElementById('dash-nama').textContent = currentUser.nama;
+  document.getElementById('dash-nik').textContent  = 'NIK: ' + currentUser.nik;
+
+  const now  = getWITA();
+  const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const pad  = n => String(n).padStart(2, '0');
+  document.getElementById('dash-date').textContent =
+    days[now.getDay()] + ', ' + pad(now.getDate()) + '/' + pad(now.getMonth()+1) + '/' + now.getFullYear();
+
+  showPage('page-dashboard');
+  refreshDashboard();
+}
+
+async function refreshDashboard() {
+  if (!currentUser) return;
+  try {
+    const result = await apiCall('getTodayStatus', { nik: currentUser.nik });
+    if (result && result.success) updateDashboardUI(result);
+  } catch(e) {
+    // silent fail di background refresh
+  }
+}
+
+function updateDashboardUI(status) {
+  const now      = getWITA();
+  const menit    = now.getHours() * 60 + now.getMinutes();
+  const isWeekday = now.getDay() >= 1 && now.getDay() <= 5;
+
+  // ── Status hari ini ──
+  const statusEl = document.getElementById('status-hari-ini');
+  if (!isWeekday) {
+    statusEl.innerHTML = '<span class="badge badge-gray">📅 Hari Libur</span>';
+  } else if (status.sudahDatang && status.sudahPulang) {
+    statusEl.innerHTML = '<span class="badge badge-green">✅ Hadir Lengkap</span>';
+  } else if (status.sudahDatang) {
+    statusEl.innerHTML = '<span class="badge badge-orange">🌅 Sudah Datang, Belum Pulang</span>';
+  } else {
+    statusEl.innerHTML = '<span class="badge badge-red">⏳ Belum Absen Datang</span>';
+  }
+
+  // ── Kartu Absen Datang ──
+  const cardDatang = document.getElementById('card-datang');
+  const iconDatang = document.getElementById('icon-datang');
+  const subDatang  = document.getElementById('sub-datang');
+
+  if (status.sudahDatang) {
+    cardDatang.className = 'absen-btn-card done';
+    iconDatang.className = 'absen-card-icon done-icon';
+    iconDatang.textContent = '✅';
+    subDatang.textContent  = 'Sudah absen: ' + status.waktuDatang;
+    cardDatang.onclick = null;
+  } else if (!isWeekday) {
+    cardDatang.className = 'absen-btn-card locked';
+    iconDatang.className = 'absen-card-icon locked-icon';
+    iconDatang.textContent = '🚫';
+    subDatang.textContent  = 'Tidak tersedia di hari libur';
+    cardDatang.onclick = null;
+  } else {
+    cardDatang.className = 'absen-btn-card';
+    iconDatang.className = 'absen-card-icon datang';
+    iconDatang.textContent = '🌅';
+    subDatang.textContent  = 'Ketuk untuk absen datang';
+    cardDatang.onclick = () => bukaAbsen('datang');
+  }
+
+  // ── Kartu Absen Pulang ──
+  const cardPulang  = document.getElementById('card-pulang');
+  const iconPulang  = document.getElementById('icon-pulang');
+  const subPulang   = document.getElementById('sub-pulang');
+  const bisaPulang  = menit >= BATAS_PULANG_MENIT && status.sudahDatang && isWeekday;
+
+  if (status.sudahPulang) {
+    cardPulang.className = 'absen-btn-card done';
+    iconPulang.className = 'absen-card-icon done-icon';
+    iconPulang.textContent = '✅';
+    subPulang.textContent  = 'Sudah pulang: ' + status.waktuPulang;
+    cardPulang.onclick = null;
+  } else if (bisaPulang) {
+    cardPulang.className = 'absen-btn-card';
+    iconPulang.className = 'absen-card-icon pulang';
+    iconPulang.textContent = '🌆';
+    subPulang.textContent  = 'Ketuk untuk absen pulang';
+    cardPulang.onclick = () => bukaAbsen('pulang');
+  } else {
+    cardPulang.className = 'absen-btn-card locked';
+    iconPulang.className = 'absen-card-icon locked-icon';
+    iconPulang.textContent = '🔒';
+    if (!isWeekday) {
+      subPulang.textContent = 'Tidak tersedia di hari libur';
+    } else if (!status.sudahDatang) {
+      subPulang.textContent = 'Harap absen datang dulu';
+    } else {
+      const sisa = BATAS_PULANG_MENIT - menit;
+      if (sisa > 0) {
+        subPulang.textContent = `Terbuka dalam ${Math.floor(sisa/60)}j ${sisa%60}m`;
+      } else {
+        subPulang.textContent = 'Terbuka mulai 15.45 WITA';
+      }
+    }
+    cardPulang.onclick = null;
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// KAMERA — METODE INPUT FILE (capture="user")
+// Lebih kompatibel di mobile, tidak perlu izin getUserMedia
+// ════════════════════════════════════════════════════════
+
+/**
+ * ambilFoto() — membuka kamera native via <input type="file" capture="user">
+ * Setelah pengguna mengambil/memilih foto, onFotoSelected() dipanggil.
+ */
+function ambilFoto() {
+  const input = document.getElementById('input-foto');
+  // Reset nilai input agar event 'change' selalu terpanggil meski file sama
+  input.value = '';
+  input.click();
+}
+
+/**
+ * onFotoSelected() — dipanggil saat pengguna selesai memilih/memotret foto.
+ * Membaca file sebagai base64, menampilkan preview, dan menyimpan ke capturedPhoto.
+ */
+function onFotoSelected(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')) {
+    showToast('File yang dipilih bukan gambar. Coba lagi.', 'error');
+    return;
+  }
+
+  document.getElementById('camera-info').textContent = 'Memproses foto...';
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      // ── Kompresi agresif agar base64 < 700KB (batas aman google.script.run ~1MB) ──
+      // Target dimensi maksimal 640px
+      const MAX = 640;
+      let w = img.width;
+      let h = img.height;
+      if (w > MAX || h > MAX) {
+        if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+        else       { w = Math.round(w * MAX / h); h = MAX; }
+      }
+
+      const canvas = document.getElementById('canvas-preview');
+      canvas.width  = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+
+      // Coba kualitas 0.6, jika masih >700KB turunkan terus sampai cukup kecil
+      let quality = 0.6;
+      let dataUrl = canvas.toDataURL('image/jpeg', quality);
+
+      // Ukuran base64 (bytes) ≈ length * 0.75
+      const MAX_BASE64_BYTES = 700 * 1024; // 700KB
+      while (dataUrl.length * 0.75 > MAX_BASE64_BYTES && quality > 0.2) {
+        quality = Math.round((quality - 0.1) * 10) / 10;
+        dataUrl = canvas.toDataURL('image/jpeg', quality);
+      }
+
+      // Simpan base64 TANPA prefix "data:image/jpeg;base64," — GAS tidak butuh prefix
+      // (prefix akan menyebabkan payload lebih besar dan GAS sudah strip sendiri)
+      capturedPhoto = dataUrl; // simpan lengkap dengan prefix untuk preview
+      // fotoUntukKirim (tanpa prefix) dibuat saat kirim di kirimAbsen()
+
+      // Tampilkan preview
+      const preview = document.getElementById('foto-preview');
+      preview.src = dataUrl;
+      preview.style.display = 'block';
+      document.getElementById('foto-placeholder').style.display = 'none';
+
+      // Update tombol
+      document.getElementById('btn-capture').style.display = 'none';
+      document.getElementById('btn-retake').style.display  = 'block';
+      document.getElementById('btn-submit').style.display  = 'block';
+
+      const ukuranKB = Math.round(dataUrl.length * 0.75 / 1024);
+      document.getElementById('camera-info').textContent =
+        '✅ Foto berhasil diambil (~' + ukuranKB + ' KB, kualitas ' + Math.round(quality * 100) + '%)';
+    };
+    img.onerror = function() {
+      showToast('Gagal memuat foto. Coba lagi.', 'error');
+      document.getElementById('camera-info').textContent = 'Foto selfie wajib untuk absensi';
+    };
+    img.src = e.target.result;
+  };
+  reader.onerror = function() {
+    showToast('Gagal membaca file foto. Coba lagi.', 'error');
+    document.getElementById('camera-info').textContent = 'Foto selfie wajib untuk absensi';
+  };
+  reader.readAsDataURL(file);
+}
+
+/**
+ * ulangiKamera() — reset state foto, siap ambil foto baru.
+ */
+function ulangiKamera() {
+  capturedPhoto = null;
+
+  document.getElementById('foto-preview').style.display   = 'none';
+  document.getElementById('foto-preview').src             = '';
+  document.getElementById('foto-placeholder').style.display = 'flex';
+
+  document.getElementById('btn-capture').style.display = 'block';
+  document.getElementById('btn-retake').style.display  = 'none';
+  document.getElementById('btn-submit').style.display  = 'none';
+  document.getElementById('camera-info').textContent   = 'Foto selfie wajib untuk absensi';
+
+  // Reset input agar bisa memilih ulang
+  document.getElementById('input-foto').value = '';
+}
+
+// Stub fungsi lama agar tidak error (tidak melakukan apa-apa)
+function startKamera() { /* tidak dipakai — menggunakan input file */ }
+function stopKamera()  {
+  // Hentikan stream getUserMedia jika ada (legacy)
+  if (typeof currentStream !== 'undefined' && currentStream) {
+    currentStream.getTracks().forEach(t => t.stop());
+    currentStream = null;
+  }
+}
+function tampilkanErrorKamera(pesan) {
+  showToast(pesan, 'error');
+}
+
+// ════════════════════════════════════════════════════════
+// GPS — PERBAIKAN LENGKAP
+// ════════════════════════════════════════════════════════
+function setGPSStatus(state, text) {
+  const dot    = document.getElementById('gps-dot');
+  const textEl = document.getElementById('gps-text');
+  dot.className = 'gps-dot' + (state === 'ok' ? ' ok' : state === 'error' ? ' error' : '');
+  textEl.textContent = text;
+}
+
+function hitungJarak(lat1, lng1, lat2, lng2) {
+  const R    = 6371000; // radius bumi dalam meter
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat/2) ** 2 +
+            Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) *
+            Math.sin(dLng/2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function dapatkanGPS() {
+  // Hentikan watch sebelumnya jika ada
+  if (gpsWatchId !== null) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+  }
+
+  if (!navigator.geolocation) {
+    setGPSStatus('error', 'GPS tidak didukung perangkat ini');
+    return;
+  }
+
+  setGPSStatus('loading', 'Mendapatkan lokasi GPS...');
+
+  gpsWatchId = navigator.geolocation.watchPosition(
+    (pos) => {
+      const { latitude, longitude, accuracy } = pos.coords;
+      currentGPS = { lat: latitude, lng: longitude };
+
+      const jarak = hitungJarak(latitude, longitude, SEKOLAH.lat, SEKOLAH.lng);
+
+      if (jarak <= RADIUS_METER) {
+        gpsOK = true;
+        setGPSStatus('ok', `✅ Dalam area sekolah (${Math.round(jarak)}m, akurasi ±${Math.round(accuracy)}m)`);
+      } else {
+        gpsOK = false;
+        setGPSStatus('error', `❌ Di luar area (${Math.round(jarak)}m dari sekolah)`);
+      }
+    },
+    (err) => {
+      let pesanErr = 'Gagal mendapatkan GPS';
+      if (err.code === 1) pesanErr = 'Izin lokasi ditolak. Aktifkan lokasi di pengaturan.';
+      else if (err.code === 2) pesanErr = 'Lokasi tidak tersedia. Pastikan GPS aktif.';
+      else if (err.code === 3) pesanErr = 'GPS timeout. Coba di tempat terbuka.';
+      setGPSStatus('error', pesanErr);
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 20000,
+      maximumAge: 5000
+    }
+  );
+}
+
+function stopGPS() {
+  if (gpsWatchId !== null) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// MODAL ABSEN — BUKA & TUTUP
+// ════════════════════════════════════════════════════════
+function bukaAbsen(type) {
+  currentAbsenType = type;
+  capturedPhoto    = null;
+  gpsOK            = false;
+  currentGPS       = null;
+
+  // Set judul modal
+  document.getElementById('modal-title').textContent =
+    type === 'datang' ? '📸 Absen Datang' : '📸 Absen Pulang';
+
+  // Reset UI ke state awal
+  document.getElementById('foto-preview').style.display    = 'none';
+  document.getElementById('foto-preview').src              = '';
+  document.getElementById('foto-placeholder').style.display = 'flex';
+  document.getElementById('btn-capture').style.display    = 'block';
+  document.getElementById('btn-retake').style.display     = 'none';
+  document.getElementById('btn-submit').style.display     = 'none';
+  document.getElementById('camera-info').textContent      = 'Foto selfie wajib untuk absensi';
+  document.getElementById('input-foto').value             = '';
+
+  // Tampilkan modal
+  document.getElementById('modal-absen').classList.add('active');
+
+  // Mulai GPS
+  dapatkanGPS();
+}
+
+function tutupModal() {
+  stopKamera();
+  stopGPS();
+  document.getElementById('modal-absen').classList.remove('active');
+  capturedPhoto = null;
+  gpsOK = false;
+  currentGPS = null;
+}
+
+// ════════════════════════════════════════════════════════
+// KIRIM ABSEN
+// ════════════════════════════════════════════════════════
+async function kirimAbsen() {
+  // Validasi foto
+  if (!capturedPhoto) {
+    showToast('Foto selfie belum diambil!', 'error');
+    return;
+  }
+
+  // Validasi GPS
+  if (!currentGPS) {
+    showToast('GPS belum berhasil didapatkan. Tunggu sebentar...', 'warning');
+    return;
+  }
+
+  if (!gpsOK) {
+    showToast('Anda berada di luar area sekolah. Absen tidak dapat dilakukan.', 'error');
+    return;
+  }
+
+  // Simpan referensi sebelum tutup modal (tutupModal() akan null-kan beberapa state)
+  const absenType = currentAbsenType;
+  const gpsData   = { lat: currentGPS.lat, lng: currentGPS.lng };
+  const userData  = { nik: currentUser.nik, nama: currentUser.nama };
+
+  // Strip prefix "data:image/...;base64," — kirim hanya string base64 murni ke GAS
+  // Ini mengurangi ukuran payload dan mencegah error parsing di sisi server
+  const fotoBase64 = capturedPhoto.replace(/^data:image\/[a-zA-Z+]+;base64,/, '');
+
+  // Cek ukuran akhir — jika masih terlalu besar, tolak dengan pesan jelas
+  const ukuranKB = Math.round(fotoBase64.length * 0.75 / 1024);
+  if (ukuranKB > 900) {
+    showToast('Foto masih terlalu besar (' + ukuranKB + ' KB). Silakan ulangi foto.', 'error');
+    return;
+  }
+
+  // Tutup modal dan tampilkan loading
+  tutupModal();
+  showLoading(absenType === 'datang' ? 'Mengirim absen datang...' : 'Mengirim absen pulang...');
+
+  try {
+    const action = absenType === 'datang' ? 'absenDatang' : 'absenPulang';
+
+    const result = await apiCall(action, {
+      nik  : userData.nik,
+      nama : userData.nama,
+      foto : fotoBase64,   // base64 murni tanpa prefix
+      lat  : gpsData.lat,
+      lng  : gpsData.lng
+    });
+
+    hideLoading();
+    capturedPhoto = null;
+
+    if (result && result.success) {
+      showToast(result.message, 'success');
+      refreshDashboard();
+    } else {
+      const pesanGagal = (result && result.message) ? result.message : 'Absen gagal. Coba lagi.';
+      showToast(pesanGagal, 'error');
+    }
+  } catch (err) {
+    hideLoading();
+    capturedPhoto = null;
+    // Pesan error yang lebih informatif
+    let pesanErr = 'Gagal mengirim absen.';
+    if (err && err.message) {
+      if (err.message.includes('Melebihi') || err.message.toLowerCase().includes('limit') || err.message.toLowerCase().includes('size')) {
+        pesanErr = 'Foto terlalu besar untuk dikirim. Coba ulangi foto dengan pencahayaan lebih baik.';
+      } else {
+        pesanErr = 'Error: ' + err.message;
+      }
+    }
+    showToast(pesanErr, 'error');
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// RIWAYAT ABSEN
+// ════════════════════════════════════════════════════════
+async function loadRiwayat() {
+  if (!currentUser) return;
+
+  document.getElementById('riwayat-subtitle').textContent = currentUser.nama;
+
+  const container = document.getElementById('history-container');
+  container.innerHTML =
+    '<div class="empty-state"><div class="spinner" style="margin:0 auto 12px"></div><div class="empty-text">Memuat riwayat...</div></div>';
+
+  try {
+    const result = await apiCall('getHistory', { nik: currentUser.nik });
+
+    if (!result.success) {
+      container.innerHTML =
+        '<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">Gagal memuat riwayat</div><div class="empty-sub">' + (result.message || 'Coba lagi nanti') + '</div></div>';
+      return;
+    }
+
+    if (!result.data || result.data.length === 0) {
+      container.innerHTML =
+        '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">Belum ada riwayat absen</div><div class="empty-sub">Riwayat muncul setelah Anda berhasil absen</div></div>';
+      return;
+    }
+
+    const html = result.data.map(item => {
+      const badge = getBadge(item.keterangan);
+      const waktuDatang = (item.waktuDatang && item.waktuDatang !== '-') ? item.waktuDatang : '-';
+      const waktuPulang = (item.waktuPulang && item.waktuPulang !== '-') ? item.waktuPulang : '-';
+      return `
+        <div class="history-card">
+          <div class="history-date">📅 ${item.tanggal}</div>
+          <div class="history-row">
+            <span class="history-label">Status</span>
+            <span>${badge}</span>
+          </div>
+          <div class="history-row">
+            <span class="history-label">Datang</span>
+            <span class="history-val">${waktuDatang}</span>
+          </div>
+          ${item.fotoDatang ? `<div class="history-row"><span class="history-label">Foto Datang</span><a href="${item.fotoDatang}" target="_blank" class="photo-link">📷 Lihat Foto</a></div>` : '<div class="history-row"><span class="history-label">Foto Datang</span><span class="history-val" style="color:#999;font-size:12px">Tidak tersedia</span></div>'}
+          <div class="history-row">
+            <span class="history-label">Pulang</span>
+            <span class="history-val">${waktuPulang}</span>
+          </div>
+          ${item.fotoPulang ? `<div class="history-row"><span class="history-label">Foto Pulang</span><a href="${item.fotoPulang}" target="_blank" class="photo-link">📷 Lihat Foto</a></div>` : ''}
+        </div>`;
+    }).join('');
+
+    container.innerHTML = html;
+  } catch(err) {
+    container.innerHTML =
+      '<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">Gagal memuat riwayat</div><div class="empty-sub">' + (err.message || 'Periksa koneksi internet Anda') + '</div></div>';
+  }
+}
+
+function getBadge(ket) {
+  if (!ket || ket === '-') return '<span class="badge badge-gray">-</span>';
+  if (ket.includes('Tepat'))        return `<span class="badge badge-green">✅ ${ket}</span>`;
+  if (ket.includes('Terlambat'))    return `<span class="badge badge-orange">⚠️ ${ket}</span>`;
+  if (ket.includes('Tidak Hadir')) return `<span class="badge badge-red">❌ ${ket}</span>`;
+  if (ket.includes('Cepat') || ket.includes('Bolos')) return `<span class="badge badge-red">🚨 ${ket}</span>`;
+  return `<span class="badge badge-gray">${ket}</span>`;
+}
+
+// ════════════════════════════════════════════════════════
+// INISIALISASI APLIKASI
+// ════════════════════════════════════════════════════════
+function init() {
+  // Daftarkan event listener input foto kamera
+  document.getElementById('input-foto').addEventListener('change', onFotoSelected);
+
+  // Render akun tersimpan di halaman login
+  renderSavedAccounts();
+
+  // Cek session tersimpan
+  const savedUser = loadSession();
+  if (savedUser) {
+    currentUser = savedUser;
+    initDashboard();
+  }
+
+  // Auto-refresh dashboard setiap 60 detik
+  setInterval(() => {
+    if (currentUser && document.getElementById('page-dashboard').classList.contains('active')) {
+      refreshDashboard();
+    }
+  }, 60000);
+
+  // Tutup modal jika tombol back ditekan (Android)
+  window.addEventListener('popstate', () => {
+    if (document.getElementById('modal-absen').classList.contains('active')) {
+      tutupModal();
+    }
+  });
+}
+
+init();
+</script>
+</body>
+</html>
